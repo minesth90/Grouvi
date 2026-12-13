@@ -1,0 +1,71 @@
+GROUVI — JUST VOICE. NOTHING ELSE.   (v0.2)
+
+COMO USAR (nao precisa instalar nada)
+1. De dois cliques em Grouvi.exe.
+   - Se o Windows mostrar "O Windows protegeu seu computador": clique em "Mais informacoes" > "Executar assim mesmo"
+     (o app nao e assinado digitalmente).
+   - Se o Firewall perguntar, clique em "Permitir acesso" (redes privadas e publicas).
+2. HOST (quem cria a sala): escreva seu nome > Create Room.
+   A tela mostra o ROOM ID (ex.: GRV-82K91) e os IPs do seu PC.
+   Cada sala criada ganha um ROOM ID novo e unico; ao desfazer a sala o ID deixa de valer (a proxima sala tera outro).
+3. AMIGOS: escreva o nome > em "Join Room" coloquem o IP do host, o Room ID e a senha (se tiver) > Join Room.
+4. Pronto: quem estiver falando aparece com uma bolinha.
+   CLIQUE DIREITO em cima de uma pessoa da lista: escolha o volume dela (Mudo, 50%, 100%, 150%, 200%, 300%, 400%).
+   Isso so muda o que VOCE ouve; ninguem mais e afetado. Volumes muito altos podem distorcer. Use "Mutar microfone" e "Desativar audio" quando precisar.
+
+CONFIGURACAO INICIAL E CONFIGURACOES
+Na primeira vez que abrir, aparece a tela de configuracao inicial; depois use o botao "Configuracoes" (na tela inicial e dentro da sala).
+Tudo vale na hora, fica salvo em %APPDATA%\Grouvi\config.ini e pode ser mudado quando quiser.
+- Desempenho: Ultra Lite (minimo de RAM/CPU: sem animacoes, efeitos nem medidor do microfone, voz em 24 kbps, libera memoria
+  a cada 30 s), Lite (equilibrio) e Normal (visual completo). Cada perfil muda de verdade: velocidade de atualizacao da tela,
+  qualidade/CPU do codificador de voz, medidor do microfone e limpeza de memoria.
+- Aparencia: Preto e branco, Cinza/azul/vermelho ou Mesclado (preto com botoes cinza, destaque azul e alertas vermelhos). Vale na hora.
+- Modulos: animacoes, efeitos visuais, iniciar com o Windows, minimizar para a bandeja, notificacoes e supressao de ruido.
+- Atalhos globais (funcionam com o jogo em primeiro plano): mutar microfone, ativar/desativar audio, abrir/ocultar o Grouvi,
+  ligar/desligar a supressao de ruido e sair da sala. Padrao: Ctrl+Shift+M / D / G / N / Q. Voce escolhe as suas combinacoes;
+  o app nao deixa repetir uma combinacao nem usar teclas soltas (para nao atrapalhar a digitacao).
+- Supressao de ruido: reduz ventilador, chiado e (em parte) teclado, em tempo real, com uso baixo de CPU.
+
+COM RADMIN VPN: todos entram na mesma rede do Radmin; o host passa o IP que comeca com 26. (aparece na tela da sala).
+SEM VPN (mesma casa/Wi-Fi): use o IP da rede local do host (ex.: 192.168.0.x).
+Pela internet sem VPN, o host precisaria liberar/redirecionar a porta 45000 (TCP e UDP) no roteador.
+
+SE NAO CONECTAR
+- Firewall do Windows: permita o Grouvi.exe (ou libere a porta 45000 TCP e UDP).
+- Confira o IP, o Room ID (sem espacos) e a senha.
+- Sem som? O Grouvi usa o microfone e a saida de audio PADRAO do Windows.
+
+LIMITACOES DESTA VERSAO (sinceras)
+- Voz e controle NAO sao criptografados (use com amigos de confianca).
+- Microfone transmite o tempo todo (Push-to-Talk, equalizador e escolha de dispositivo: Etapa 2).
+- A supressao de ruido e forte contra ruido constante (ventilador, chiado), mas so reduz em parte cliques de teclado.
+- Sem reconexao automatica, descoberta na LAN, temas e overlay ainda.
+- Consumo de RAM/CPU ainda nao foi medido.
+
+Codigo-fonte na pasta "codigo-fonte".
+
+
+VOLUME POR PESSOA (v0.3)
+- Clique direito numa pessoa da lista: aparece uma barra deslizante. Arraste a bolinha (ou use as setas; Home = mudo).
+  Escala de 0 a 1000; 100 e o recomendado (marca no centro da barra; "Restaurar 100" volta ao normal).
+  0-100 normal, 101-499 amplificacao elevada, 500-1000 volume extremamente elevado: ao soltar a barra nessa faixa o Grouvi
+  pede confirmacao (uma vez por sessao do programa; ate confirmar, o som nunca passa de 499).
+- Acima de 100 entram um compressor leve e um limiter, para amplificar sem estourar nem estalar. Eles nao fazem milagre:
+  em niveis extremos o limite e o do seu dispositivo de audio e da qualidade da gravacao de quem fala.
+
+QUEDA DE INTERNET (v0.3)
+- Se a conexao cair (Wi-Fi/cabo desligado ou sem internet), o Grouvi mostra "Conexao perdida. Aguardando sua internet
+  retornar... 30s" e tenta voltar sozinho para a mesma vaga na sala, com o audio restaurado. Se nao voltar em 30 s, voce e
+  removido da sala e o host libera a vaga (sem participantes fantasmas). Host sem rede nenhuma por 30 s encerra a sala.
+- Quem sai normalmente continua saindo na hora. Versoes antigas do Grouvi continuam compativeis (sem a retomada automatica).
+
+ATUALIZACOES AUTOMATICAS (Windows e Linux)
+- Ao abrir, o Grouvi procura versao nova (e de novo a cada 6 h). Instala sozinho, confere assinatura e integridade, e mantem
+  suas configuracoes. A nova versao vale ao reabrir. Desligue em Configuracoes > Modulos > "Atualizar automaticamente"
+  (entao so avisa). A pasta do programa precisa permitir gravacao.
+
+NO LINUX (X11 / XWayland)
+- chmod +x Grouvi-linux && ./Grouvi-linux. Precisa de X11, Xft/fontconfig e PulseAudio ou PipeWire (ALSA como plano B).
+- Config: ~/.config/grouvi/config.ini. Porta 45000 TCP e UDP. Atualizacoes usam curl ou wget.
+- Sem icone de bandeja (o atalho "Abrir/ocultar" minimiza/restaura). Notificacoes via notify-send.
+  "Iniciar com o sistema" cria ~/.config/autostart/grouvi.desktop. Atalhos globais usam XGrabKey (X11/XWayland).
