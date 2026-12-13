@@ -1,0 +1,62 @@
+name: release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  UPDATE_URL: https://github.com/${{ github.repository }}/releases/latest/download/
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y g++ cmake pkg-config libx11-dev libxft-dev libopus-dev curl
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DGRV_UPDATE_BASE_URL="$UPDATE_URL"
+      - run: cmake --build build -j
+      - run: ctest --test-dir build --output-on-failure
+      - run: ./build/Grouvi-linux --version
+      - uses: actions/upload-artifact@v4
+        with: { name: linux, path: build/Grouvi-linux }
+
+  windows:
+    runs-on: windows-latest
+    defaults: { run: { shell: 'msys2 {0}' } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja mingw-w64-x86_64-pkgconf mingw-w64-x86_64-opus
+      - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGRV_UPDATE_BASE_URL="$UPDATE_URL"
+      - run: cmake --build build
+      - run: ./build/Grouvi.exe --version
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: build/Grouvi.exe }
+
+  publish:
+    needs: [linux, windows]
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: artifacts }
+      - name: Assina e publica
+        env:
+          GRV_UPDATE_KEY: ${{ secrets.GRV_UPDATE_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -n "$GRV_UPDATE_KEY" || { echo "Falta o segredo GRV_UPDATE_KEY"; exit 1; }
+          umask 077; printf '%s\n' "$GRV_UPDATE_KEY" > "$RUNNER_TEMP/key.pem"
+          python3 tools/release.py --key "$RUNNER_TEMP/key.pem" --linux artifacts/linux/Grouvi-linux \
+            --windows artifacts/windows/Grouvi.exe --out dist --version "${GITHUB_REF_NAME#v}" --notes "Grouvi ${GITHUB_REF_NAME}"
+          rm -f "$RUNNER_TEMP/key.pem"
+          FILES="dist/Grouvi-linux-x64 dist/Grouvi-windows-x64.exe dist/manifest.txt dist/manifest.txt.sig"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" $FILES --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" $FILES --title "Grouvi $GITHUB_REF_NAME" --generate-notes
+          fi
